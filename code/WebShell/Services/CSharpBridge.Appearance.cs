@@ -83,7 +83,7 @@ namespace PiggyCalendar.WebShell.Services
 
         /// <summary>
         /// 更新外观配置（部分键即可）：
-        /// locked(bool) / theme(dark|light) / texture(plain|glass|metal)
+        /// locked(bool) / theme(dark|light) / texture(plain|glass|metal|neu)
         /// / plainOpacity(0~100，兼容旧键 opacityPercent) / glassFinish(clear|frosted) / glassTint(0~100)
         /// </summary>
         public string SetWidgetAppearance(string json)
@@ -145,7 +145,7 @@ namespace PiggyCalendar.WebShell.Services
                 if (!skinGiven && d.ContainsKey("texture"))
                 {
                     string x = d["texture"] != null ? d["texture"].ToString() : AppConfig.WidgetTexture;
-                    AppConfig.WidgetTexture = (x == "glass" || x == "metal") ? x : "plain";
+                    AppConfig.WidgetTexture = (x == "glass" || x == "metal" || x == "neu") ? x : "plain";   /* v1.1.2 增加新拟态 */
                     AppConfig.WidgetOpacityBackup = -1;   /* v0.1.6.30 起不再备份/还原透明度 */
                 }
 

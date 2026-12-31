@@ -71,18 +71,22 @@
   /* ---------- v0.1.6.42 统一色板（公共节假日 / 周末 / 调休 / 二十四节气 共用） ----------
      8 色：霁蓝（原「节日蓝」改名）+ 原 4 色 + 朱红（原调休红）+ 烟灰 + 砚黑（非彩色档，随主题自适应）。
      颜色键与壳层 AppConfig.ClampColorKey 白名单一一对应。 */
+  /* v1.1.2：每色键补 hexDark / hexLight 两档——只给「新拟态」皮肤（texture=neu）用。
+     hex 仍是纯色/金属/毛玻璃共用的原值，一个字节都没改，老皮肤的观感不受影响。
+     分档口径：新拟态是软阴影面，深色档要提亮、浅色档要压深，实心块才不糊也不飘。
+     与 code\WebUI\prototype\index.html 的 NEUO_PALETTE 必须逐值一致（那边是日历上真正渲染的来源）。 */
   var PALETTE = [
     /* v0.1.6.63：新增「紫晶」——「提醒标记色」默认值（与旧硬编码 #8b7ff5 同值，视觉零变化） */
-    { key: 'iris', label: '紫晶', hex: '#8B7FF5' },
-    { key: 'jilan', label: '霁蓝', hex: '#3D6ED8' },
-    { key: 'teal', label: '青碧', hex: '#2FB6A3' },
-    { key: 'green', label: '竹青', hex: '#4C9A74' },   /* v0.1.6.57：周末绿换竹青（原 #3FA942 用户反馈「太土」）；键名仍是 green，config.ini 不需迁移 */
-    { key: 'gold', label: '茶金', hex: '#D8A73B' },
-    { key: 'orange', label: '暖橙', hex: '#F08A4B' },
-    { key: 'rose', label: '玫红', hex: '#E4699B' },
-    { key: 'vermilion', label: '朱红', hex: '#E0524D' },
-    { key: 'gray', label: '烟灰', hex: '#8A909B' },
-    { key: 'neutral', label: '砚黑', hex: '#24272E' }
+    { key: 'iris', label: '紫晶', hex: '#8B7FF5', hexDark: '#9B8CF7', hexLight: '#7C6FF0' },
+    { key: 'jilan', label: '霁蓝', hex: '#3D6ED8', hexDark: '#4C8DFF', hexLight: '#1677FF' },
+    { key: 'teal', label: '青碧', hex: '#2FB6A3', hexDark: '#3FCDB8', hexLight: '#1E9A89' },
+    { key: 'green', label: '竹青', hex: '#4C9A74', hexDark: '#52A67D', hexLight: '#438866' },   /* v0.1.6.57：周末绿换竹青（原 #3FA942 用户反馈「太土」）；键名仍是 green，config.ini 不需迁移 */
+    { key: 'gold', label: '茶金', hex: '#D8A73B', hexDark: '#E2B44F', hexLight: '#B8871F' },
+    { key: 'orange', label: '暖橙', hex: '#F08A4B', hexDark: '#F79A5C', hexLight: '#D06C33' },
+    { key: 'rose', label: '玫红', hex: '#E4699B', hexDark: '#EE82AB', hexLight: '#C64C7C' },
+    { key: 'vermilion', label: '朱红', hex: '#E0524D', hexDark: '#E06A5E', hexLight: '#D43B34' },
+    { key: 'gray', label: '烟灰', hex: '#8A909B', hexDark: '#9AA2AE', hexLight: '#6E7581' },
+    { key: 'neutral', label: '砚黑', hex: '#24272E', hexDark: '#24272E', hexLight: '#24272E' }
   ];
 
   /* 「额外显示」卡：两组，每组 开关 + 颜色与样式折叠（只控制日期下方的名称，不动日期背景） */

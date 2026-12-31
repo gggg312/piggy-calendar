@@ -283,7 +283,7 @@ body{font-family:'Microsoft YaHei UI','Microsoft YaHei','微软雅黑','PingFang
 .ap-head-auto{margin-bottom:10px} /* v1.0.5：自动浓度开关与下方「微调」之间留出间距 */
 /* v1.0.6 皮肤卡：横排一列皮肤缩略图，直接用该皮肤本身的配色当预览，选完不用再靠想象。
    v1.0.7 六档（补回「金属·浅」） */
-.skin-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:10px}
+.skin-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}  /* v1.1.2：6→8 档，两行四列 */
 .skin-card{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 3px 7px;
   border:1px solid rgba(255,255,255,.09);border-radius:10px;background:rgba(255,255,255,.04);
   cursor:pointer;font-family:inherit;transition:border-color .15s,background .15s}
@@ -296,6 +296,8 @@ body{font-family:'Microsoft YaHei UI','Microsoft YaHei','微软雅黑','PingFang
 .st-metalLight{background:linear-gradient(145deg,#EEF1F4 0%,#FBFCFD 22%,#D4DAE0 46%,#EEF1F3 70%,#A6ADB6 100%)}
 .st-glassDark{background:linear-gradient(160deg,rgba(60,66,72,.72),rgba(18,20,22,.60));border:1px solid rgba(255,255,255,.16)}
 .st-glassLight{background:linear-gradient(160deg,rgba(255,255,255,.62),rgba(238,241,245,.44));border:1px solid rgba(255,255,255,.6)}
+.st-neuDark{background:linear-gradient(150deg,#2E343D,#1B1F25);box-shadow:inset 1px 1px 0 rgba(255,255,255,.10),inset -1px -1px 0 rgba(0,0,0,.55)}
+.st-neuLight{background:linear-gradient(150deg,#FFFFFF,#E6EBF2);box-shadow:inset 1px 1px 0 #FFFFFF,inset -1px -1px 0 rgba(163,177,198,.55)}
 .skin-name{font-size:11px;color:var(--text-2);white-space:nowrap}
 .skin-card.on .skin-name{color:#fff;font-weight:600}
 .ap-slider-row .el-slider{flex:1;min-width:0} /* v0.1.6.30：滑块吃掉剩余宽度 */
@@ -1086,7 +1088,7 @@ html[data-theme="light"] .rm-edit-card{background:rgba(124,111,240,.06)}
                               <button v-for="c in defs.PALETTE" :key="'hs-c-' + g.id + '-' + c.key" type="button"
                                       class="color-chip" :class="{ on: hsColorOf(g) === c.key }"
                                       @click="onHsColor(g, c.key)">
-                                <i :style="{ background: c.hex }"></i><span>{{ c.label }}</span>
+                                <i :style="{ background: chipHex(c) }"></i><span>{{ c.label }}</span>
                               </button>
                             </div>
                           </div>
@@ -1115,7 +1117,7 @@ html[data-theme="light"] .rm-edit-card{background:rgba(124,111,240,.06)}
                               <button v-for="c in defs.PALETTE" :key="'hname-' + c.key" type="button"
                                       class="color-chip" :class="{ on: hsStyle.holidayNameMode === 'custom' && hsStyle.holidayNameColor === c.key }"
                                       @click="onHsNameColor(c.key)">
-                                <i :style="{ background: c.hex }"></i><span>{{ c.label }}</span>
+                                <i :style="{ background: chipHex(c) }"></i><span>{{ c.label }}</span>
                               </button>
                             </div>
                           </div>
@@ -1173,7 +1175,7 @@ html[data-theme="light"] .rm-edit-card{background:rgba(124,111,240,.06)}
                             <button v-for="c in defs.PALETTE" :key="'ex-c-' + g.id + '-' + c.key" type="button"
                                     class="color-chip" :class="{ on: extra[g.color] === c.key }"
                                     @click="onExtraColor(g.id, c.key)">
-                              <i :style="{ background: c.hex }"></i><span>{{ c.label }}</span>
+                              <i :style="{ background: chipHex(c) }"></i><span>{{ c.label }}</span>
                             </button>
                           </div>
                         </div>
@@ -1195,7 +1197,7 @@ html[data-theme="light"] .rm-edit-card{background:rgba(124,111,240,.06)}
                   <button v-for="c in defs.PALETTE" :key="'rmdot-' + c.key" type="button"
                     class="color-chip" :class="{ on: hsStyle.reminderDotColor === c.key }"
                     @click="onRmDotColor(c.key)">
-                    <i :style="{ background: c.hex }"></i><span>{{ c.label }}</span>
+                    <i :style="{ background: chipHex(c) }"></i><span>{{ c.label }}</span>
                   </button>
                 </div>
               </div>
@@ -2294,12 +2296,16 @@ createApp({
       { id: 'metal', name: '金属·深' },
       { id: 'metalLight', name: '金属·浅' },
       { id: 'glassDark', name: '毛玻璃·深' },
-      { id: 'glassLight', name: '毛玻璃·浅' }
+      { id: 'glassLight', name: '毛玻璃·浅' },
+      /* v1.1.2：新拟态是两个独立皮肤——实心底面 + 凸起/内凹，深浅各一档 */
+      { id: 'neuDark', name: '新拟态·深' },
+      { id: 'neuLight', name: '新拟态·浅' }
     ];
     /* 与 AppConfig.DeriveSkin 同口径：两边不一致会让卡片选中态和真实配置错位 */
     function deriveSkin(texture, theme) {
       if (texture === 'glass') return theme === 'light' ? 'glassLight' : 'glassDark';
       if (texture === 'metal') return theme === 'light' ? 'metalLight' : 'metal';
+      if (texture === 'neu') return theme === 'light' ? 'neuLight' : 'neuDark';
       return theme === 'light' ? 'cream' : 'ink';
     }
 
@@ -2317,7 +2323,8 @@ createApp({
         apGlassTintShift.value = a.glassTintShift != null ? a.glassTintShift : 0;
         apLocked.value = !!a.locked;
         apTheme.value = a.theme === 'light' ? 'light' : 'dark';
-        apTexture.value = (a.texture === 'glass' || a.texture === 'metal') ? a.texture : 'plain';
+        /* v1.1.2 fix：白名单漏了 neu —— 新拟态会被折成 plain，皮肤卡选中态就落回墨黑/奶油（用户 2026-12-31 实机发现） */
+        apTexture.value = (a.texture === 'glass' || a.texture === 'metal' || a.texture === 'neu') ? a.texture : 'plain';
         apSkin.value = deriveSkin(apTexture.value, apTheme.value);   // v1.0.6：皮肤卡选中态由 texture/theme 推导
       });
     }
@@ -2376,7 +2383,9 @@ createApp({
         metal: { texture: 'metal', theme: 'dark' },
         metalLight: { texture: 'metal', theme: 'light' },
         glassDark: { texture: 'glass', theme: 'dark' },
-        glassLight: { texture: 'glass', theme: 'light' }
+        glassLight: { texture: 'glass', theme: 'light' },
+        neuDark: { texture: 'neu', theme: 'dark' },
+        neuLight: { texture: 'neu', theme: 'light' }
       }[v];
       if (map) { apTexture.value = map.texture; apTheme.value = map.theme; }
       store.setWidgetAppearance({ skin: v }).then(function (r) {
@@ -3323,7 +3332,7 @@ var extraCardOpen = ref(false);
     /* v0.1.6.63：提醒标记色预览用的 hex（色板映射，取不到回落到紫晶） */
     var rmDotHexPreview = computed(function () {
       var arr = defs.PALETTE || [];
-      for (var i = 0; i < arr.length; i++) { if (arr[i].key === hsStyle.reminderDotColor) return arr[i].hex; }
+      for (var i = 0; i < arr.length; i++) { if (arr[i].key === hsStyle.reminderDotColor) return chipHex(arr[i]); }   /* v1.1.2 走分档取色 */
       return '#8B7FF5';
     });
 
@@ -3354,9 +3363,16 @@ var extraCardOpen = ref(false);
       if (g.id === 'jieqi') return extra.jieqiStyle === 'solid' ? 'solid' : 'outline';
       return hsStyle.holidayNameFill === 'outline' ? 'outline' : 'solid';
     }
+    /* v1.1.2：色块预览取色——新拟态皮肤按主题取深/浅档（hexDark/hexLight），其它皮肤仍用原 hex。
+       之前设置页固定读 hex，切到新拟态后「设置里一个色、日历上另一个色」，这里统一成一个入口。 */
+    function chipHex(c) {
+      if (!c) return '#3D6ED8';
+      if (apTexture.value === 'neu') return (apTheme.value === 'light' ? (c.hexLight || c.hex) : (c.hexDark || c.hex));
+      return c.hex;
+    }
     function hsHex(key) {
       var arr = defs.PALETTE;
-      for (var i = 0; i < arr.length; i++) { if (arr[i].key === key) return arr[i].hex; }
+      for (var i = 0; i < arr.length; i++) { if (arr[i].key === key) return chipHex(arr[i]); }
       return '#3D6ED8';
     }
     /* v0.1.6.72：与主窗 textOn 同步——实心底文字一律白字。面板预览必须与真实渲染一致，
@@ -3474,7 +3490,7 @@ var extraCardOpen = ref(false);
       iconOf, syncStateText,
       onToggle, onClockMode, doSyncNow, openLink,
       extra, onExtraToggle, onExtraColor, onExtraStyle, extraOpen, toggleExtraOpen,
-      hsStyle, hsOpen, hsCardOpen, extraCardOpen, hsExtraPillPreview, toggleHsOpen, hsOn, hsKey, hsPatch, hsColorOf, hsShapeOf, hsNameFillOf, hsHex,
+      hsStyle, hsOpen, hsCardOpen, extraCardOpen, hsExtraPillPreview, toggleHsOpen, hsOn, hsKey, hsPatch, hsColorOf, hsShapeOf, hsNameFillOf, hsHex, chipHex,
       hsCirclePreview, hsPillPreview, onHsToggle, onHsMode, onHsSet, onHsColor, onHsNameColor, onHsNameFill,
       onRmDotColor, rmDotHexPreview, manageIds, manageYmd, showAllReminders,   /* v0.1.6.63 */
       syncSources, syncSourcesSummary, sourceResults, sourceTesting, srcResultOf,

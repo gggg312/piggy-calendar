@@ -34,7 +34,7 @@ namespace PiggyCalendar.WebShell.Services
         public static bool WidgetLocked = false;         // 小组件位置锁定：禁拖动+禁缩放（③）
         public static int WidgetOpacityPercent = 100;    // 【v0.1.6.30 起降级为纯色镜像】旧的全局透明度，仅保留键名兼容；真实来源见 PlainOpacityPercent
         public static string WidgetTheme = "dark";       // 小组件主题 light/dark（v0.1.6.8 浅色主题；默认深色；三材质共用）
-        public static string WidgetTexture = "plain";    // 小组件质感 plain/glass/metal（v0.1.6.26 毛玻璃；v0.1.6.27 金属不锈钢；默认纯色）
+        public static string WidgetTexture = "plain";    // 小组件质感 plain/glass/metal/neu（v0.1.6.26 毛玻璃；v0.1.6.27 金属不锈钢；v1.1.2 新拟态；默认纯色）
         // v1.0.6：皮肤预设——把「色系 + 材质」两排选择收成一排，避免用户面对多维组合无从下手。
         // 只是 theme/texture 的一维组合视图（内部仍落到 WidgetTheme / WidgetTexture，渲染层不需要改）：
         //   ink        墨黑       = plain + dark
@@ -43,6 +43,8 @@ namespace PiggyCalendar.WebShell.Services
         //   metalLight 金属·浅    = metal + light（v1.0.7 用户要求保留，浅色金属 CSS 一直在，只是之前没给入口）
         //   glassDark  毛玻璃·深  = glass + dark
         //   glassLight 毛玻璃·浅  = glass + light
+        //   neuDark    新拟态·深  = neu + dark（v1.1.2：实心底面 + 凸起/内凹，独立皮肤，不是既有皮肤的改款）
+        //   neuLight   新拟态·浅  = neu + light
         // 不单独持久化成真相来源：读取时一律由 theme/texture 推导，避免两份数据打架。
         public static string WidgetSkin = "ink";
         public static int WidgetOpacityBackup = -1;      // v0.1.6.28 进入金属前的透明度备份（v0.1.6.30 起不再使用，仅保留键名回退兼容）
@@ -109,9 +111,15 @@ namespace PiggyCalendar.WebShell.Services
         public const int BaseWidgetWidth = 360;
         public const int BaseWidgetHeightQuote = 600;
         public const int BaseWidgetHeightNoQuote = 560;
+        /// <summary>v1.1.3：新拟态皮肤画布比其它皮肤高 48——托盘上下留白、语录与底部按钮的间距、圆按钮下方倒计时读数位。</summary>
+        public const int NeuExtraHeight = 48;
         public static int BaseWidgetHeight
         {
-            get { return QuoteEnabled ? BaseWidgetHeightQuote : BaseWidgetHeightNoQuote; }
+            get
+            {
+                int h = QuoteEnabled ? BaseWidgetHeightQuote : BaseWidgetHeightNoQuote;
+                return (WidgetTexture == "neu") ? h + NeuExtraHeight : h;
+            }
         }
 
         /// <summary>等比缩放系数上下限（模型 A：整体 transform:scale，内容随系数同步放大缩小）。</summary>
@@ -121,7 +129,7 @@ namespace PiggyCalendar.WebShell.Services
         /// <summary>最小窗口尺寸（基准 × 最小系数；等比模型下不再独立钳制宽高）。
         /// 高度下限按「无语录」基准算，否则关掉语录时无法缩到应有的高度。</summary>
         public static int MinWidgetWidth { get { return (int)Math.Round(BaseWidgetWidth * MinScale); } }
-        public static int MinWidgetHeight { get { return (int)Math.Round(BaseWidgetHeightNoQuote * MinScale); } }
+        public static int MinWidgetHeight { get { return (int)Math.Round((BaseWidgetHeightNoQuote + (WidgetTexture == "neu" ? NeuExtraHeight : 0)) * MinScale); } }
 
         private static IniFileHelper _ini;
 
@@ -148,6 +156,7 @@ namespace PiggyCalendar.WebShell.Services
         {
             if (texture == "glass") return theme == "light" ? "glassLight" : "glassDark";
             if (texture == "metal") return theme == "light" ? "metalLight" : "metal";
+            if (texture == "neu") return theme == "light" ? "neuLight" : "neuDark";
             return theme == "light" ? "cream" : "ink";
         }
 
@@ -170,6 +179,11 @@ namespace PiggyCalendar.WebShell.Services
                     WidgetTexture = "glass"; WidgetTheme = "dark"; WidgetSkin = "glassDark"; break;
                 case "glassLight":
                     WidgetTexture = "glass"; WidgetTheme = "light"; WidgetSkin = "glassLight"; break;
+                case "neuDark":
+                    /* v1.1.2 新拟态皮肤：实心底面，深/浅由主题决定 */
+                    WidgetTexture = "neu"; WidgetTheme = "dark"; WidgetSkin = "neuDark"; break;
+                case "neuLight":
+                    WidgetTexture = "neu"; WidgetTheme = "light"; WidgetSkin = "neuLight"; break;
                 default:
                     WidgetTexture = "plain"; WidgetTheme = "dark"; WidgetSkin = "ink"; break;
             }
@@ -256,7 +270,7 @@ namespace PiggyCalendar.WebShell.Services
                 WidgetOpacityPercent = Math.Max(0, Math.Min(100, op));
                 WidgetTheme = Ini.GetString(Section, "widgetTheme", "dark") == "light" ? "light" : "dark";
                 string tex = Ini.GetString(Section, "widgetTexture", "plain");
-                WidgetTexture = (tex == "glass" || tex == "metal") ? tex : "plain"; /* v0.1.6.27 增加金属 */
+                WidgetTexture = (tex == "glass" || tex == "metal" || tex == "neu") ? tex : "plain"; /* v0.1.6.27 增加金属；v1.1.2 增加新拟态 */
                 int bak = Ini.GetInt(Section, "widgetOpacityBackup", -1); /* v0.1.6.28 金属前的透明度备份 */
                 WidgetOpacityBackup = (bak >= 0 && bak <= 100) ? bak : -1;
                 /* v1.0.6 皮肤只是 theme/texture 的一维视图，一律由它俩推导（磁盘上的 widgetSkin 不作为真相来源） */

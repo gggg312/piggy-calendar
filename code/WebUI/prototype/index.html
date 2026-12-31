@@ -600,6 +600,75 @@ html[data-theme="light"] .panel-bg.metal::before{
   background:linear-gradient(108deg, rgba(255,255,255,0.42) 0%, rgba(255,255,255,0.10) 32%, rgba(255,255,255,0) 56%, rgba(0,0,0,0.045) 100%)}
 html[data-theme="light"] .panel-bg.metal::after{
   background:linear-gradient(100deg, transparent 0%, rgba(255,255,255,0.22) 36%, rgba(255,255,255,0.50) 52%, rgba(255,255,255,0.20) 68%, transparent 100%)}
+
+/* ==================== v1.1.2 新拟态皮肤（texture=neu） ====================
+   它是**独立皮肤**，不是给现有皮肤加的装饰层：
+   · 实心底面：不走系统 Acrylic、不跟「纯色透明度」滑块，跨皮肤互不影响；
+   · 只在本皮肤内启用新拟态语言——今日格凸起 / 语录条内凹 / 底部工具键圆形凸起；
+   · 纯色（ink/cream）、金属（metal/metalLight）、毛玻璃（glassDark/glassLight）的样式一行没动，
+     它们看到的仍是 1.1.0 的紫环+流动光带、分隔线、8px 圆角方钮。
+   深/浅两档沿用已有的 data-theme，材质由 data-texture="neu" 判定。外框仍是直角（用户 2026-12-31 定）。 */
+.panel-bg.neu{
+  background:linear-gradient(160deg,#343A44 0%,#2A2F37 100%);
+  border:1px solid rgba(255,255,255,.055);
+  box-shadow:0 14px 30px rgba(0,0,0,.46), inset 1px 1px 0 rgba(255,255,255,.055), inset -1px -1px 0 rgba(0,0,0,.55);
+}
+html[data-theme="light"] .panel-bg.neu{
+  background:linear-gradient(160deg,#EFF3F9 0%,#E1E7EF 100%);
+  border:1px solid rgba(255,255,255,.92);
+  box-shadow:0 14px 30px rgba(150,166,186,.42), inset 1px 1px 0 #FFFFFF, inset -1px -1px 0 rgba(163,177,198,.55);
+}
+/* 本皮肤专用的高光/暗部两档：深色亮面只给 7.8%（再高整块发灰），浅色亮面纯白、暗面偏蓝灰 */
+.stage[data-texture="neu"]{
+  --neuo-today-1:#464E5A; --neuo-today-2:#343A44;
+  --neuo-quote-1:#262B32; --neuo-quote-2:#2E343C;
+  --neuo-tray-1:#242930; --neuo-tray-2:#2D333B;
+  --neuo-hi:rgba(255,255,255,.135); --neuo-lo:rgba(0,0,0,.55);
+}
+html[data-theme="light"] .stage[data-texture="neu"]{
+  --neuo-today-1:#FFFFFF; --neuo-today-2:#F1F5FA;
+  --neuo-quote-1:#E6ECF4; --neuo-quote-2:#EFF4FA;
+  --neuo-tray-1:#DDE5EE; --neuo-tray-2:#E8EEF6;
+  --neuo-hi:#FFFFFF; --neuo-lo:rgba(150,166,186,.72);
+}
+/* —— 月历槽：星期表头 + 6 周网格整体下沉成一块凹槽。托盘左右各向外撑 6px、内收 6px 抵消，列宽与 1.1.0 一模一样 —— */
+.stage[data-texture="neu"] .cal-body{margin:2px 2px 0;padding:4px 6px 6px;border-radius:14px;
+  background:linear-gradient(160deg,var(--neuo-tray-1) 0%,var(--neuo-tray-2) 100%);
+  box-shadow:inset 3px 3px 9px var(--neuo-lo),inset -2.5px -2.5px 8px var(--neuo-hi)}
+/* v1.1.3：行距 2→6，今日凸块上方与上一行节日标签之间留出 5px 间距（用户反馈贴太紧） */
+.stage[data-texture="neu"] .grid{row-gap:6px}
+/* —— 今日格：紫环 + 流动光带 → 同色系双向柔阴影凸块。40×40 正方形（不是铺满整格的长方形），圆心在格内水平居中、垂直压在日期圆上 —— */
+.stage[data-texture="neu"] .cell.today{background:transparent}
+.stage[data-texture="neu"] .cell.today::before{content:'';position:absolute;top:-1px;left:50%;width:36px;height:36px;margin-left:-18px;z-index:-1;border-radius:10px;pointer-events:none;
+  background:linear-gradient(150deg,var(--neuo-today-1) 0%,var(--neuo-today-2) 100%);
+  box-shadow:3px 3px 8px var(--neuo-lo),-2px -2px 7px var(--neuo-hi)}
+.stage[data-texture="neu"] .cell.today .circle{background:transparent;box-shadow:none;color:#fff}
+.stage[data-texture="neu"] .cell.today .circle::after{content:none}
+.stage[data-texture="neu"] .cell.today:hover .circle{box-shadow:none}
+.stage[data-texture="neu"] .cell.today .sub{color:var(--text-3);font-weight:400}
+html[data-theme="light"] .stage[data-texture="neu"] .cell.today .circle{color:var(--c-today);font-weight:700}
+html[data-theme="light"] .stage[data-texture="neu"] .cell.today .sub{color:var(--text-3);font-weight:400}
+/* —— 语录条：上分隔线 → 内凹槽（左上加暗、右下提亮，凹槽上沿自带分隔感） —— */
+.stage[data-texture="neu"] .quote-zone{border-top:none;border-radius:10px;padding:0;margin:0 14px;
+  background:linear-gradient(160deg,var(--neuo-quote-1) 0%,var(--neuo-quote-2) 100%);
+  box-shadow:inset 3px 3px 8px var(--neuo-lo),inset -2.5px -2.5px 7px var(--neuo-hi),0 1px 0 rgba(255,255,255,.05)}
+/* —— 底部工具键：8px 圆角方钮 → 38px 圆形凸键；hover 由「填紫底」改「按下去」 —— */
+.stage[data-texture="neu"] .bottom-btn{border-radius:50%;
+  background:linear-gradient(150deg,var(--neuo-today-1) 0%,var(--neuo-today-2) 100%);
+  box-shadow:3px 3px 8px var(--neuo-lo),-2px -2px 7px var(--neuo-hi);
+  transition:color .15s,box-shadow .15s}
+.stage[data-texture="neu"] .bottom-btn:hover{color:var(--text);
+  background:linear-gradient(150deg,var(--neuo-today-1) 0%,var(--neuo-today-2) 100%);
+  box-shadow:inset 2px 2px 5px var(--neuo-lo),inset -1.5px -1.5px 5px var(--neuo-hi)}
+.stage[data-texture="neu"] .bottom-btn.as-active,
+.stage[data-texture="neu"] .bottom-btn.as-active:hover{background:linear-gradient(150deg,var(--neuo-today-1) 0%,var(--neuo-today-2) 100%)}
+.stage[data-texture="neu"] .bottom-btn.as-active:hover{box-shadow:inset 2px 2px 5px var(--neuo-lo),inset -1.5px -1.5px 5px var(--neuo-hi)}
+/* 圆形按钮上，右上角 8px 状态点要贴到圆周（方形时放 2px/2px，圆底上会悬空一截） */
+.stage[data-texture="neu"] .bottom-btn .as-dot{top:1px;right:1px}
+/* v1.1.3：圆形按钮下沿没有方角余量，倒计时读数要挪到圆周外下方（-4 会压在圆边上） */
+.stage[data-texture="neu"] .cd-txt{bottom:-12px}
+/* 语录已经是凹槽，下面那条分隔线就多余了（用户 2026-12-31 指出），本皮肤撤掉 */
+.stage[data-texture="neu"] .bottom-zone{border-top:none;margin:0 12px;padding:4px 2px 6px}
 </style>
 </head>
 <body>
@@ -607,7 +676,8 @@ html[data-theme="light"] .panel-bg.metal::after{
 
   <!-- v0.1.6.9：面板背景层（主题色 + 透明度实时；窗口已透明，圆角在此匹配）；v0.1.6.27 金属固定不透明；v0.1.6.28 毛毛玻璃不再叠任何写死色块 -->
   <!-- v0.1.6.30：毛玻璃让位——alpha 置 0 交给系统 Acrylic 真模糊 + 染色；拖动中临时补实心底色 -->
-  <div class="panel-bg" :class="{ glass: texture==='glass', metal: texture==='metal', frosted: glassFinish==='frosted', dragging: dragging }" :style="{ '--panel-alpha': texture==='metal' ? 1 : (texture==='glass' ? (dragging ? 1 : 0) : widgetOpacity / 100) }"></div>
+  <!-- v1.1.2：新拟态（neu）是实心底面——固定不透明，不走 Acrylic，也不跟「纯色透明度」滑块 -->
+  <div class="panel-bg" :class="{ glass: texture==='glass', metal: texture==='metal', neu: texture==='neu', frosted: glassFinish==='frosted', dragging: dragging }" :style="{ '--panel-alpha': (texture==='metal' || texture==='neu') ? 1 : (texture==='glass' ? (dragging ? 1 : 0) : widgetOpacity / 100) }"></div>
 
   <!-- 缩放手柄层：8 向贴客户区四边（留在 stage 外层，位置不随内容缩放偏移）；按下经桥 BeginResize 等比缩放 -->
   <div class="resize-layer">
@@ -660,6 +730,8 @@ html[data-theme="light"] .panel-bg.metal::after{
           <button class="nav-btn" type="button" aria-label="下一月" @click="nextMonth">›</button>
         </div>
       </header>
+      <!-- v1.1.2：月历主体（星期表头+网格）包一层 .cal-body —— 新拟态皮肤下做凹槽托盘；其它皮肤该层无样式，布局零影响 -->
+      <div class="cal-body">
       <div class="week-row">
         <div class="week-cell" v-for="w in weekNames" :key="w" :class="{ weekend: w === '六' || w === '日' }">{{ w }}</div>
       </div>
@@ -674,6 +746,7 @@ html[data-theme="light"] .panel-bg.metal::after{
           <div v-if="c.sub2Text" class="sub sub2" :class="{ pill: c.sub2IsName }" :style="sub2Style(c)"><span>{{ c.sub2Text }}</span></div>
         </div>
         <div class="barbands" aria-hidden="true"><div class="barband" v-for="b in barBands" :key="b.id" :style="b.style"></div></div>
+      </div>
       </div>
     </section>
 
@@ -907,9 +980,9 @@ createApp({
       document.documentElement.setAttribute('data-theme', v);
       themeName.value = v;   /* v0.1.6.42：假日样式的内联色需要按主题微调，必须可响应 */
     }
-    /* v0.1.6.26：应用质感到面板背景（纯色/毛玻璃）；v0.1.6.27 增加金属 */
+    /* v0.1.6.26：应用质感到面板背景（纯色/毛玻璃）；v0.1.6.27 增加金属；v1.1.2 增加新拟态 neu */
     function applyTexture(t) {
-      texture.value = (t === 'glass' || t === 'metal') ? t : 'plain';
+      texture.value = (t === 'glass' || t === 'metal' || t === 'neu') ? t : 'plain';
     }
     /* v1.0.2：应用毛玻璃质感档（清亮/磨砂） */
     function applyGlassFinish(f) {
@@ -1065,6 +1138,20 @@ createApp({
       /* v0.1.6.63：新增紫晶，作「提醒标记色」默认值（与旧硬编码 #8b7ff5 同值，视觉零变化） */
       iris: '#8B7FF5'
     };
+    /* v1.1.2：新拟态皮肤专用的推荐默认值（按主题两档）。只在 texture==='neu' 时生效，
+       其它皮肤（纯色/金属/毛玻璃）继续用上面的 SUB_PALETTE，观感与 1.1.0 完全一致。
+       取色口径：新拟态是软阴影面，实心块/点要「深色档提亮、浅色档压深」才不糊也不飘。 */
+    const NEUO_PALETTE = {
+      dark: {
+        jilan: '#4C8DFF', teal: '#3FCDB8', green: '#52A67D', gold: '#E2B44F', orange: '#F79A5C',
+        rose: '#EE82AB', vermilion: '#E06A5E', gray: '#9AA2AE', iris: '#9B8CF7'
+      },
+      light: {
+        jilan: '#1677FF', teal: '#1E9A89', green: '#438866', gold: '#B8871F', orange: '#D06C33',
+        rose: '#C64C7C', vermilion: '#D43B34', gray: '#6E7581', iris: '#7C6FF0'
+      }
+    };
+    function isNeuSkin() { return texture.value === 'neu'; }
     const extraFestEnabled = ref(true);
     const extraFestColor = ref('gold');
     const extraFestStyle = ref('outline');
@@ -1091,14 +1178,28 @@ createApp({
     const adFill = ref('outline');
     const adColor = ref('vermilion');
 
-    function hexOf(key) { return SUB_PALETTE[key] || SUB_PALETTE.jilan; }
-/* v0.1.6.63：提醒标记色下发 —— 只改一个 CSS 变量，日期点与图标角标同时生效（两处共用一个来源） */
+    /* v1.1.2：取色——新拟态皮肤走 NEUO_PALETTE 的主题档，其它皮肤仍走 SUB_PALETTE 原值 */
+    function hexOf(key) {
+      if (isNeuSkin()) {
+        const t = NEUO_PALETTE[themeName.value === 'light' ? 'light' : 'dark'];
+        if (t && t[key]) return t[key];
+      }
+      return SUB_PALETTE[key] || SUB_PALETTE.jilan;
+    }
+/* v0.1.6.63：提醒标记色下发 —— 只改一个 CSS 变量，日期点与图标角标同时生效（两处共用一个来源）
+   v1.1.2：色值走 hexOf（新拟态按主题分档），并记住当前色键——换主题/换皮肤要重算，
+   否则点会固在开机那一刻的档上 */
+let rmDotKeyCur = 'iris';
 function applyRmDotColor(key) {
   try {
-    var hex = (key && SUB_PALETTE[key]) ? SUB_PALETTE[key] : '#8B7FF5';
-    document.documentElement.style.setProperty('--c-rm-dot', hex);
+    rmDotKeyCur = (key && SUB_PALETTE[key]) ? key : 'iris';
+    document.documentElement.style.setProperty('--c-rm-dot', hexOf(rmDotKeyCur));
   } catch (_e) {}
 }
+/* v1.1.2：主题或皮肤变化时重算提醒点色（新拟态深/浅两档取值不同，其它皮肤取值恒定，重算无副作用） */
+watch([themeName, texture], function () { applyRmDotColor(rmDotKeyCur); });
+/* v1.1.3：新拟态画布比其它皮肤高 40，切皮肤要跟着调窗口高度，否则内容被压小 */
+watch(texture, function () { quoteApplyStageHeight(); });
     function rgbOf(h) { h = String(h).replace('#', ''); return [parseInt(h.substr(0, 2), 16), parseInt(h.substr(2, 2), 16), parseInt(h.substr(4, 2), 16)]; }
     function lumOf(h) {
       const c = rgbOf(h).map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
@@ -1118,11 +1219,14 @@ function applyRmDotColor(key) {
       const c = rgbOf(h).map(function (v) { return Math.max(0, Math.min(255, Math.round(v * f))); });
       return '#' + c.map(function (v) { const s = v.toString(16); return s.length < 2 ? '0' + s : s; }).join('');
     }
-    /* 边框形态下的描边/文字色：非彩色档按主题取反，其余颜色浅色压深、深色提亮，两种主题都能看清 */
+    /* 边框形态下的描边/文字色：非彩色档按主题取反，其余颜色浅色压深、深色提亮，两种主题都能看清
+       v1.1.2：新拟态色值本身已按主题分档，系数收到 0.90/1.12（再叠原来的 0.72/1.18 会压黑/推爆）；
+       其它皮肤保持 0.72/1.18 不变。 */
     function lineColor(key) {
       if (key === 'neutral') return themeName.value === 'light' ? '#23262C' : '#E9EBF0';
       const h = hexOf(key);
-      return themeName.value === 'light' ? shadeHex(h, 0.72) : shadeHex(h, 1.18);
+      const deep = isNeuSkin() ? 0.90 : 0.72, lift = isNeuSkin() ? 1.12 : 1.18;
+      return themeName.value === 'light' ? shadeHex(h, deep) : shadeHex(h, lift);
     }
     function solidBg(key) {
       if (key === 'neutral') return themeName.value === 'light' ? '#24272E' : '#E9EBF0';
@@ -2429,7 +2533,7 @@ function applyRmDotColor(key) {
     }
     /* 只改画布高度与缩放（启动、开关读取时用，不动窗口） */
     function quoteSyncStage() {
-      STAGE_BASE_H = quoteEnabled.value ? 582 : 542;
+      STAGE_BASE_H = (quoteEnabled.value ? 582 : 542) + (texture.value === "neu" ? 48 : 0);   /* v1.1.3：新拟态画布加高 48（语录与按钮间距 + 按钮下读数位 + 行距） */
       applyStageScale();
     }
     /* 开关切换：画布高度 + 请求壳层改窗口高度（窗口基准 600/560，按当前宽 /360 换算） */
@@ -2439,7 +2543,7 @@ function applyRmDotColor(key) {
         if (!(window.Bridge && window.Bridge.invoke)) return;
         var app = document.getElementById('app');
         var kUser = app && app.clientWidth ? (app.clientWidth / 360) : 1;
-        var baseWin = quoteEnabled.value ? 600 : 560;
+        var baseWin = (quoteEnabled.value ? 600 : 560) + (texture.value === "neu" ? 48 : 0);
         var needH = Math.round(baseWin * kUser);
         var p = window.Bridge.invoke('FitWidgetHeight', needH);
         if (p && p.catch) p.catch(function () {});
